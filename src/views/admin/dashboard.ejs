@@ -1,0 +1,63 @@
+<%- include('../partials/header', {title: 'Admin – TestFlow'}) %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header">
+    <h2>🛠 Admin Panel</h2>
+    <a href="/admin/test/new" class="btn btn-primary">+ New Test</a>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num"><%= tests.length %></div>
+      <div class="stat-label">Total Tests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num"><%= tests.filter(t => t.is_active).length %></div>
+      <div class="stat-label">Active Tests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num"><%= userCount %></div>
+      <div class="stat-label">Students</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num"><%= tests.reduce((s, t) => s + t.attempt_count, 0) %></div>
+      <div class="stat-label">Attempts</div>
+    </div>
+  </div>
+
+  <h3 class="section-title">All Tests</h3>
+  <% if (tests.length === 0) { %>
+    <div class="empty-state">No tests yet. <a href="/admin/test/new">Create your first test!</a></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Title</th><th>Questions</th><th>Duration</th><th>Pass %</th><th>Status</th><th>Attempts</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% tests.forEach(t => { %>
+          <tr>
+            <td><strong><%= t.title %></strong></td>
+            <td><%= t.question_count %></td>
+            <td><%= t.duration_minutes %> min</td>
+            <td><%= t.pass_score %>%</td>
+            <td><span class="badge <%= t.is_active ? 'badge-green' : 'badge-gray' %>"><%= t.is_active ? 'Active' : 'Inactive' %></span></td>
+            <td><%= t.attempt_count %></td>
+            <td class="actions">
+              <a href="/admin/test/<%= t.id %>/questions" class="btn btn-sm">Questions</a>
+              <a href="/admin/test/<%= t.id %>/results" class="btn btn-sm">Results</a>
+              <a href="/admin/test/<%= t.id %>/edit" class="btn btn-sm">Edit</a>
+              <form action="/admin/test/<%= t.id %>/delete" method="POST" style="display:inline" onsubmit="return confirm('Delete this test?')">
+                <button class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

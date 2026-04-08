@@ -1,0 +1,100 @@
+<%- include('../partials/header', {title: 'Questions – TestFlow'}) %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header">
+    <h2>📝 Questions: <%= test.title %></h2>
+    <a href="/admin" class="btn btn-outline">← Back to Admin</a>
+  </div>
+
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <div class="two-col">
+    <!-- Add Question Form -->
+    <div class="form-card">
+      <h3>Add New Question</h3>
+      <form action="/admin/test/<%= test.id %>/questions" method="POST" id="question-form">
+        <div class="form-group">
+          <label>Question Type *</label>
+          <select name="question_type" id="q-type" onchange="toggleOptions()">
+            <option value="mcq">Multiple Choice (MCQ)</option>
+            <option value="short">Short Answer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Question Text *</label>
+          <textarea name="question_text" rows="3" required placeholder="Enter the question..."></textarea>
+        </div>
+
+        <div class="form-group" id="options-group">
+          <label>Options (one per line) *</label>
+          <textarea name="options_raw" rows="5" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea>
+          <small>Enter each option on a new line</small>
+        </div>
+
+        <div class="form-group">
+          <label>Correct Answer *</label>
+          <input type="text" name="correct_answer" required placeholder="For MCQ: exact option text. For short: expected answer." />
+          <small id="answer-hint">Must exactly match one of the options above</small>
+        </div>
+
+        <div class="form-group">
+          <label>Marks</label>
+          <input type="number" name="marks" value="1" min="1" max="10" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">+ Add Question</button>
+      </form>
+    </div>
+
+    <!-- Existing Questions -->
+    <div>
+      <h3>Questions (<%= questions.length %>)</h3>
+      <% if (questions.length === 0) { %>
+        <div class="empty-state">No questions yet. Add your first question.</div>
+      <% } else { %>
+        <% questions.forEach((q, idx) => { %>
+          <div class="question-card compact">
+            <div class="question-num">
+              Q<%= idx + 1 %>
+              <span class="badge badge-blue"><%= q.question_type === 'mcq' ? 'MCQ' : 'Short' %></span>
+              <span class="marks-badge"><%= q.marks %> mark<%= q.marks > 1 ? 's' : '' %></span>
+            </div>
+            <p class="question-text"><%= q.question_text %></p>
+            <% if (q.question_type === 'mcq' && q.options.length > 0) { %>
+              <ul class="options-preview">
+                <% q.options.forEach((opt, oi) => { %>
+                  <li class="<%= opt === q.correct_answer ? 'correct-opt' : '' %>">
+                    <%= String.fromCharCode(65 + oi) %>. <%= opt %>
+                    <% if (opt === q.correct_answer) { %> ✅<% } %>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } else if (q.question_type === 'short') { %>
+              <p class="correct-answer-preview">✅ Answer: <strong><%= q.correct_answer %></strong></p>
+            <% } %>
+            <form action="/admin/question/<%= q.id %>/delete" method="POST" onsubmit="return confirm('Delete this question?')">
+              <button class="btn btn-sm btn-danger">🗑 Delete</button>
+            </form>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleOptions() {
+  const type = document.getElementById('q-type').value;
+  const optGroup = document.getElementById('options-group');
+  const hint = document.getElementById('answer-hint');
+  if (type === 'mcq') {
+    optGroup.style.display = 'block';
+    hint.textContent = 'Must exactly match one of the options above';
+  } else {
+    optGroup.style.display = 'none';
+    hint.textContent = 'Expected answer (case-insensitive match)';
+  }
+}
+toggleOptions();
+</script>
+<%- include('../partials/footer') %>

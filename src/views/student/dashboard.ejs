@@ -1,0 +1,60 @@
+<%- include('../partials/header', {title: 'Dashboard – TestFlow'}) %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header">
+    <h2>Welcome back, <%= user.name %> 👋</h2>
+    <p>Ready to take a test?</p>
+  </div>
+
+  <h3 class="section-title">📋 Available Tests</h3>
+  <% if (tests.length === 0) { %>
+    <div class="empty-state">No tests available right now. Check back soon!</div>
+  <% } else { %>
+  <div class="card-grid">
+    <% tests.forEach(test => { %>
+      <div class="card">
+        <div class="card-header">
+          <h4><%= test.title %></h4>
+          <span class="badge badge-blue">⏱ <%= test.duration_minutes %> min</span>
+        </div>
+        <p class="card-desc"><%= test.description || 'No description provided.' %></p>
+        <div class="card-meta">Pass Score: <strong><%= test.pass_score %>%</strong></div>
+        <form action="/test/<%= test.id %>/start" method="POST">
+          <button class="btn btn-primary">Start Test</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <h3 class="section-title mt-lg">📊 My Attempts</h3>
+  <% if (attempts.length === 0) { %>
+    <div class="empty-state">You haven't taken any tests yet.</div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Result</th></tr></thead>
+      <tbody>
+        <% attempts.forEach(a => { %>
+          <tr>
+            <td><%= a.title %></td>
+            <td><%= a.submitted_at ? new Date(a.submitted_at).toLocaleDateString() : 'In Progress' %></td>
+            <td><%= a.status === 'completed' ? `${a.score}/${a.total_marks} (${a.percentage}%)` : '—' %></td>
+            <td>
+              <% if (a.status === 'completed') { %>
+                <span class="badge <%= a.passed ? 'badge-green' : 'badge-red' %>">
+                  <%= a.passed ? '✅ Passed' : '❌ Failed' %>
+                </span>
+                <a href="/result/<%= a.id %>" class="btn btn-sm">View</a>
+              <% } else { %>
+                <span class="badge badge-yellow">⏳ In Progress</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,41 @@
+<%- include('../partials/header', {title: (test ? 'Edit' : 'New') + ' Test – TestFlow'}) %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header">
+    <h2><%= test ? '✏️ Edit Test' : '➕ Create New Test' %></h2>
+    <a href="/admin" class="btn btn-outline">← Back</a>
+  </div>
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+  <div class="form-card">
+    <form action="<%= test ? '/admin/test/' + test.id + '/edit' : '/admin/test/new' %>" method="POST">
+      <div class="form-group">
+        <label>Test Title *</label>
+        <input type="text" name="title" required value="<%= test ? test.title : '' %>" placeholder="e.g. JavaScript Basics" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="3" placeholder="Brief description of this test..."><%= test ? test.description || '' : '' %></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Duration (minutes) *</label>
+          <input type="number" name="duration_minutes" required min="1" max="300" value="<%= test ? test.duration_minutes : 30 %>" />
+        </div>
+        <div class="form-group">
+          <label>Pass Score (%) *</label>
+          <input type="number" name="pass_score" required min="1" max="100" value="<%= test ? test.pass_score : 60 %>" />
+        </div>
+      </div>
+      <% if (test) { %>
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" name="is_active" value="1" <%= test.is_active ? 'checked' : '' %> />
+          Active (visible to students)
+        </label>
+      </div>
+      <% } %>
+      <button type="submit" class="btn btn-primary"><%= test ? 'Update Test' : 'Create & Add Questions →' %></button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

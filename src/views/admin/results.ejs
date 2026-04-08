@@ -1,0 +1,66 @@
+<%- include('../partials/header', {title: 'Results – TestFlow'}) %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header">
+    <h2>📊 Results: <%= test.title %></h2>
+    <a href="/admin" class="btn btn-outline">← Back to Admin</a>
+  </div>
+
+  <% if (results.length === 0) { %>
+    <div class="empty-state">No completed attempts for this test yet.</div>
+  <% } else { %>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num"><%= results.length %></div>
+        <div class="stat-label">Total Attempts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><%= results.filter(r => r.passed).length %></div>
+        <div class="stat-label">Passed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><%= results.filter(r => !r.passed).length %></div>
+        <div class="stat-label">Failed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">
+          <%= results.length > 0 ? Math.round(results.reduce((s, r) => s + r.percentage, 0) / results.length) : 0 %>%
+        </div>
+        <div class="stat-label">Avg Score</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Email</th>
+            <th>Score</th>
+            <th>Percentage</th>
+            <th>Result</th>
+            <th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% results.forEach(r => { %>
+            <tr>
+              <td><strong><%= r.name %></strong></td>
+              <td><%= r.email %></td>
+              <td><%= r.score %>/<%= r.total_marks %></td>
+              <td>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar" style="width: <%= r.percentage %>%"></div>
+                  <span><%= r.percentage %>%</span>
+                </div>
+              </td>
+              <td><span class="badge <%= r.passed ? 'badge-green' : 'badge-red' %>"><%= r.passed ? '✅ Passed' : '❌ Failed' %></span></td>
+              <td><%= new Date(r.submitted_at).toLocaleString() %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

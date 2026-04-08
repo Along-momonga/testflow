@@ -1,0 +1,51 @@
+<%- include('../partials/header', {title: 'Result – TestFlow'}) %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="result-hero <%= attempt.passed ? 'result-pass' : 'result-fail' %>">
+    <div class="result-icon"><%= attempt.passed ? '🏆' : '📚' %></div>
+    <h2><%= attempt.passed ? 'Congratulations!' : 'Keep Practicing!' %></h2>
+    <p class="result-test"><%= attempt.title %></p>
+    <div class="result-score"><%= attempt.percentage %>%</div>
+    <div class="result-detail"><%= attempt.score %> / <%= attempt.total_marks %> marks</div>
+    <span class="badge <%= attempt.passed ? 'badge-green' : 'badge-red' %> badge-lg">
+      <%= attempt.passed ? '✅ PASSED' : '❌ FAILED' %>
+    </span>
+    <p class="pass-score-note">Pass Score: <%= attempt.pass_score %>%</p>
+  </div>
+
+  <h3 class="section-title mt-lg">📝 Answer Review</h3>
+  <% answers.forEach((a, idx) => { %>
+    <div class="review-card <%= a.is_correct ? 'review-correct' : 'review-wrong' %>">
+      <div class="review-qnum">Q<%= idx + 1 %>
+        <span class="marks-badge"><%= a.marks_awarded %>/<%= a.marks %> marks</span>
+        <span class="badge <%= a.is_correct ? 'badge-green' : 'badge-red' %>">
+          <%= a.is_correct ? '✅ Correct' : '❌ Wrong' %>
+        </span>
+      </div>
+      <p class="question-text"><%= a.question_text %></p>
+      <% if (a.question_type === 'mcq' && a.options) { %>
+        <div class="options-list review-mode">
+          <% a.options.forEach((opt, oi) => { %>
+            <div class="option-label
+              <%= opt === a.correct_answer ? 'option-correct' : '' %>
+              <%= opt === a.given_answer && opt !== a.correct_answer ? 'option-wrong' : '' %>">
+              <%= String.fromCharCode(65 + oi) %>. <%= opt %>
+              <% if (opt === a.correct_answer) { %> ✅<% } %>
+              <% if (opt === a.given_answer && opt !== a.correct_answer) { %> ❌<% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="answer-compare">
+          <div class="your-answer">Your answer: <strong><%= a.given_answer || '(no answer)' %></strong></div>
+          <div class="correct-answer">Correct answer: <strong><%= a.correct_answer %></strong></div>
+        </div>
+      <% } %>
+    </div>
+  <% }) %>
+
+  <div class="back-bar">
+    <a href="/dashboard" class="btn btn-primary">← Back to Dashboard</a>
+  </div>
+</div>
+<%- include('../partials/footer') %>
