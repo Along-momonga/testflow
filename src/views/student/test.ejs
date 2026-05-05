@@ -23,13 +23,13 @@
           <div class="options-list">
             <% q.options.forEach((opt, oi) => { %>
               <label class="option-label">
-                <input type="radio" name="q_<%= q.id %>" value="<%= opt %>" required />
+                <input type="radio" name="q_<%= q._id %>" value="<%= opt %>" required />
                 <span class="option-text"><%= String.fromCharCode(65 + oi) %>. <%= opt %></span>
               </label>
             <% }) %>
           </div>
         <% } else { %>
-          <textarea name="q_<%= q.id %>" class="short-answer" rows="3" placeholder="Type your answer here..."></textarea>
+          <textarea name="q_<%= q._id %>" class="short-answer" rows="3" placeholder="Type your answer here..."></textarea>
         <% } %>
       </div>
     <% }) %>

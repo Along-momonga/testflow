@@ -1,6 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { getDb } = require('../models/db');
+const { User } = require('../models/db');
 const { generateToken } = require('../middleware/auth');
 const router = express.Router();
 
@@ -8,8 +8,7 @@ router.get('/login', (req, res) => res.render('auth/login', { error: null }));
 
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
-  const db = await getDb();
-  const user = await db.get('SELECT * FROM users WHERE email = ?', email);
+  const user = await User.findOne({ email });
   if (!user || !bcrypt.compareSync(password, user.password)) {
     return res.render('auth/login', { error: 'Invalid email or password.' });
   }
@@ -24,15 +23,17 @@ router.post('/register', async (req, res) => {
   const { name, email, password } = req.body;
   if (!name || !email || !password)
     return res.render('auth/register', { error: 'All fields are required.' });
-  const db = await getDb();
-  const existing = await db.get('SELECT id FROM users WHERE email = ?', email);
+  const existing = await User.findOne({ email });
   if (existing)
     return res.render('auth/register', { error: 'Email already registered.' });
   const hashed = bcrypt.hashSync(password, 10);
-  await db.run('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)', name, email, hashed, 'student');
+  await User.create({ name, email, password: hashed, role: 'student' });
   res.redirect('/login');
 });
 
-router.get('/logout', (req, res) => { res.clearCookie('token'); res.redirect('/login'); });
+router.get('/logout', (req, res) => {
+  res.clearCookie('token');
+  res.redirect('/login');
+});
 
 module.exports = router;

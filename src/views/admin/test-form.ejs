@@ -7,7 +7,7 @@
   </div>
   <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
   <div class="form-card">
-    <form action="<%= test ? '/admin/test/' + test.id + '/edit' : '/admin/test/new' %>" method="POST">
+    <form action="<%= test ? '/admin/test/' + test._id + '/edit' : '/admin/test/new' %>" method="POST">
       <div class="form-group">
         <label>Test Title *</label>
         <input type="text" name="title" required value="<%= test ? test.title : '' %>" placeholder="e.g. JavaScript Basics" />

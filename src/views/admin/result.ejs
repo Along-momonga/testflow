@@ -1,0 +1,53 @@
+<%- include('../partials/header', {title: 'Admin Result – TestFlow'}) %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header">
+    <h2>📄 Student Result</h2>
+    <a href="/admin" class="btn btn-outline">← Back to Admin</a>
+  </div>
+
+  <div class="result-hero <%= attempt.passed ? 'result-pass' : 'result-fail' %>">
+    <div class="result-icon"><%= attempt.passed ? '🏆' : '📚' %></div>
+    <h2><%= attempt.user_id ? attempt.user_id.name : 'Student' %></h2>
+    <p class="result-test"><%= attempt.test_id ? attempt.test_id.title : 'Test Result' %></p>
+    <div class="result-score"><%= attempt.percentage %>%</div>
+    <div class="result-detail"><%= attempt.score %> / <%= attempt.total_marks %> marks</div>
+    <span class="badge <%= attempt.passed ? 'badge-green' : 'badge-red' %> badge-lg">
+      <%= attempt.passed ? '✅ PASSED' : '❌ FAILED' %>
+    </span>
+    <p class="pass-score-note">Pass Score: <%= attempt.test_id ? attempt.test_id.pass_score : 0 %>%</p>
+    <p class="pass-score-note">Submitted: <%= attempt.submitted_at ? new Date(attempt.submitted_at).toLocaleString() : '—' %></p>
+  </div>
+
+  <h3 class="section-title mt-lg">📝 Answer Review</h3>
+  <% answers.forEach((a, idx) => { %>
+    <div class="review-card <%= a.is_correct ? 'review-correct' : 'review-wrong' %>">
+      <div class="review-qnum">Q<%= idx + 1 %>
+        <span class="marks-badge"><%= a.marks_awarded %>/<%= a.question_id.marks %> marks</span>
+        <span class="badge <%= a.is_correct ? 'badge-green' : 'badge-red' %>">
+          <%= a.is_correct ? '✅ Correct' : '❌ Wrong' %>
+        </span>
+      </div>
+      <p class="question-text"><%= a.question_id.question_text %></p>
+      <% if (a.question_id.question_type === 'mcq' && a.question_id.options.length > 0) { %>
+        <div class="options-list review-mode">
+          <% a.question_id.options.forEach((opt, oi) => { %>
+            <div class="option-label
+              <%= opt === a.question_id.correct_answer ? 'option-correct' : '' %>
+              <%= opt === a.given_answer && opt !== a.question_id.correct_answer ? 'option-wrong' : '' %>">
+              <%= String.fromCharCode(65 + oi) %>. <%= opt %>
+              <% if (opt === a.question_id.correct_answer) { %> ✅<% } %>
+              <% if (opt === a.given_answer && opt !== a.question_id.correct_answer) { %> ❌<% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="answer-compare">
+          <div class="your-answer">Student answer: <strong><%= a.given_answer || '(no answer)' %></strong></div>
+          <div class="correct-answer">Correct answer: <strong><%= a.question_id.correct_answer %></strong></div>
+        </div>
+      <% } %>
+    </div>
+  <% }) %>
+</div>
+<%- include('../partials/footer') %>

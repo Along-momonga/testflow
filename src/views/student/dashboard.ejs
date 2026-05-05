@@ -1,60 +1,97 @@
 <%- include('../partials/header', {title: 'Dashboard – TestFlow'}) %>
 <%- include('../partials/navbar') %>
 <div class="container">
-  <div class="page-header">
-    <h2>Welcome back, <%= user.name %> 👋</h2>
-    <p>Ready to take a test?</p>
+  <div class="page-header student-hero">
+    <div>
+      <h2>Welcome back, <%= user.name %> 👋</h2>
+      <p>You have <%= summary.availableTests %> tests available. Keep going!</p>
+    </div>
+    <p class="student-hero-note">Ready to take a test?</p>
   </div>
 
-  <h3 class="section-title">📋 Available Tests</h3>
+  <div class="student-stats-row">
+    <div class="student-stat-card">
+      <div class="student-stat-title">Tests completed</div>
+      <div class="student-stat-value"><%= summary.testsCompleted %> <span>/ <%= summary.availableTests %></span></div>
+      <div class="student-line-track"><div class="student-line-fill" style="width: <%= summary.availableTests ? Math.min(100, Math.round((summary.testsCompleted / summary.availableTests) * 100)) : 0 %>%"></div></div>
+    </div>
+    <div class="student-stat-card">
+      <div class="student-stat-title">Best score</div>
+      <div class="student-stat-value danger"><%= summary.bestAttempt ? `${summary.bestAttempt.percentage}%` : '0%' %></div>
+      <div class="student-stat-sub"><%= summary.bestAttempt?.test_id?.title || 'No attempts yet' %></div>
+    </div>
+    <div class="student-stat-card">
+      <div class="student-stat-title">Pass rate</div>
+      <div class="student-stat-value <%= summary.passRate >= 60 ? 'success' : 'danger' %>"><%= summary.passRate %>%</div>
+      <div class="student-stat-sub"><%= summary.passedCount %> of <%= summary.testsCompleted %> passed</div>
+    </div>
+  </div>
+
+  <h3 class="section-title">📋 Available tests</h3>
   <% if (tests.length === 0) { %>
     <div class="empty-state">No tests available right now. Check back soon!</div>
   <% } else { %>
-  <div class="card-grid">
-    <% tests.forEach(test => { %>
-      <div class="card">
-        <div class="card-header">
-          <h4><%= test.title %></h4>
-          <span class="badge badge-blue">⏱ <%= test.duration_minutes %> min</span>
+    <div class="card-grid student-test-grid">
+      <% tests.forEach(test => { %>
+        <div class="card student-test-card">
+          <div class="card-header">
+            <h4><%= test.title %></h4>
+            <span class="badge badge-blue">⏱ <%= test.duration_minutes %> min</span>
+          </div>
+          <p class="card-desc"><%= test.description || 'No description provided.' %></p>
+          <div class="student-card-bottom">
+            <div class="card-meta">Pass score: <strong><%= test.pass_score %>%</strong></div>
+            <span class="badge <%= test.difficulty === 'Easy' ? 'badge-green' : test.difficulty === 'Hard' ? 'badge-red' : 'badge-yellow' %>"><%= test.difficulty %></span>
+          </div>
+          <form action="/test/<%= test._id %>/start" method="POST">
+            <button class="btn <%= test.latestAttempt ? 'btn-outline' : 'btn-primary' %> btn-full"><%= test.latestAttempt ? 'Retake test' : 'Start test' %></button>
+          </form>
         </div>
-        <p class="card-desc"><%= test.description || 'No description provided.' %></p>
-        <div class="card-meta">Pass Score: <strong><%= test.pass_score %>%</strong></div>
-        <form action="/test/<%= test.id %>/start" method="POST">
-          <button class="btn btn-primary">Start Test</button>
-        </form>
-      </div>
-    <% }) %>
-  </div>
+      <% }) %>
+    </div>
   <% } %>
 
-  <h3 class="section-title mt-lg">📊 My Attempts</h3>
+  <h3 class="section-title mt-lg">🏅 Achievements</h3>
+  <div class="achievement-row">
+    <div class="achievement-pill <%= achievements.firstAttempt ? 'unlocked' : '' %>">🎯 First attempt</div>
+    <div class="achievement-pill <%= achievements.firstPass ? 'unlocked' : '' %>">🏆 First pass</div>
+    <div class="achievement-pill <%= achievements.speedRunner ? 'unlocked' : '' %>">⚡ Speed runner</div>
+    <div class="achievement-pill <%= achievements.perfectScore ? 'unlocked' : '' %>">🌟 Perfect score</div>
+  </div>
+
+  <h3 class="section-title mt-lg">🧾 My attempts</h3>
   <% if (attempts.length === 0) { %>
     <div class="empty-state">You haven't taken any tests yet.</div>
   <% } else { %>
-  <div class="table-wrap">
-    <table class="table">
-      <thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Result</th></tr></thead>
-      <tbody>
-        <% attempts.forEach(a => { %>
-          <tr>
-            <td><%= a.title %></td>
-            <td><%= a.submitted_at ? new Date(a.submitted_at).toLocaleDateString() : 'In Progress' %></td>
-            <td><%= a.status === 'completed' ? `${a.score}/${a.total_marks} (${a.percentage}%)` : '—' %></td>
-            <td>
-              <% if (a.status === 'completed') { %>
-                <span class="badge <%= a.passed ? 'badge-green' : 'badge-red' %>">
-                  <%= a.passed ? '✅ Passed' : '❌ Failed' %>
-                </span>
-                <a href="/result/<%= a.id %>" class="btn btn-sm">View</a>
-              <% } else { %>
-                <span class="badge badge-yellow">⏳ In Progress</span>
-              <% } %>
-            </td>
-          </tr>
-        <% }) %>
-      </tbody>
-    </table>
-  </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Test</th><th>Date</th><th>Score</th><th>Result</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <% attempts.forEach(a => { %>
+            <tr>
+              <td><%= a.test_id ? a.test_id.title : '' %></td>
+              <td><%= a.submitted_at ? new Date(a.submitted_at).toLocaleDateString('en-GB') : 'In Progress' %></td>
+              <td>
+                <div class="attempt-score-cell">
+                  <span><%= a.score %>/<%= a.total_marks %></span>
+                  <div class="attempt-score-track"><div class="attempt-score-fill <%= a.passed ? 'good' : 'bad' %>" style="width: <%= a.percentage %>%"></div></div>
+                  <span class="attempt-score-pct"><%= a.percentage %>%</span>
+                </div>
+              </td>
+              <td>
+                <span class="badge <%= a.passed ? 'badge-green' : 'badge-red' %>"><%= a.passed ? 'Passed' : 'Failed' %></span>
+              </td>
+              <td class="actions">
+                <a href="/result/<%= a._id %>" class="btn btn-sm btn-outline">View</a>
+                <a href="/result/<%= a._id %>/pdf" class="btn btn-sm">↓ Download PDF</a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
   <% } %>
 </div>
 <%- include('../partials/footer') %>

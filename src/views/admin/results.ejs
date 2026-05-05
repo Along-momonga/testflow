@@ -45,8 +45,8 @@
         <tbody>
           <% results.forEach(r => { %>
             <tr>
-              <td><strong><%= r.name %></strong></td>
-              <td><%= r.email %></td>
+              <td><strong><%= r.user_id.name %></strong></td>
+              <td><%= r.user_id.email %></td>
               <td><%= r.score %>/<%= r.total_marks %></td>
               <td>
                 <div class="progress-bar-wrap">

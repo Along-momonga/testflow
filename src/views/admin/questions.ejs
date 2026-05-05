@@ -12,7 +12,7 @@
     <!-- Add Question Form -->
     <div class="form-card">
       <h3>Add New Question</h3>
-      <form action="/admin/test/<%= test.id %>/questions" method="POST" id="question-form">
+      <form action="/admin/test/<%= test._id %>/questions" method="POST" id="question-form">
         <div class="form-group">
           <label>Question Type *</label>
           <select name="question_type" id="q-type" onchange="toggleOptions()">
@@ -72,7 +72,7 @@
             <% } else if (q.question_type === 'short') { %>
               <p class="correct-answer-preview">✅ Answer: <strong><%= q.correct_answer %></strong></p>
             <% } %>
-            <form action="/admin/question/<%= q.id %>/delete" method="POST" onsubmit="return confirm('Delete this question?')">
+            <form action="/admin/question/<%= q._id %>/delete" method="POST" onsubmit="return confirm('Delete this question?')">
               <button class="btn btn-sm btn-danger">🗑 Delete</button>
             </form>
           </div>
